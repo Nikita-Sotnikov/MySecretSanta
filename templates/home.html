@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+{% if g.user %}
+<div class="row"><h1>Мои игры</h1><a class="button" href="/create">+ Создать игру</a></div>
+<div class="games">
+  {% for party in games %}
+    <a class="panel" href="{{ url_for('game', game_id=party.id) }}">
+      <small>{{ 'Пары распределены' if party.drawn else 'Сбор участников' }}</small>
+      <h2>{{ party.title }} ↗</h2>{{ info(party) }}
+    </a>
+  {% else %}
+    <p>Создай первую игру или открой ссылку от организатора.</p>
+  {% endfor %}
+</div>
+{% else %}
+<section class="hero">
+  <div>
+    <h1>Тайный<br><em>Санта</em></h1>
+    <p>Собери друзей и тяни жребий. Кому достанется твой подарок в этом году?</p>
+    <a class="button" href="/create">Создать игру &nbsp; →</a>
+  </div>
+  <div class="postcard">
+    <img src="{{ url_for('static', filename='postcard.jpg') }}" alt="Лис на коньках везёт письма и подарки" width="1402" height="1122">
+  </div>
+</section>
+<section class="steps">
+  <div><h2>Пригласи друзей</h2><p>Выбери дату и бюджет, а потом отправь друзьям ссылку на игру.</p></div>
+  <div><h2>Составь вишлист</h2><p>Напиши, о чём мечтаешь. Можно даже оставить ссылку на ту самую вещь.</p></div>
+  <div><h2>Проведи жеребьёвку</h2><p>Когда соберутся хотя бы трое, разыграй пары. Каждый увидит только своего получателя.</p></div>
+</section>
+{% endif %}
+{% endblock %}

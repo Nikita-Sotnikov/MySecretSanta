@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Тайный Санта</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='post') }}">
+</head>
+<body>
+{% macro token() %}
+  <input type="hidden" name="token" value="{{ session.token }}">
+{% endmacro %}
+{% macro info(party) %}
+  <p>{{ party.day.split('-')|reverse|join('.') }} · до {{ party.budget }} ₽</p>
+{% endmacro %}
+<header>
+  <a class="brand" href="/"><span aria-hidden="true">✳</span> Тайный Санта</a>
+  {% if g.user %}
+    <form method="post" action="/logout">{{ token() }}<span>{{ session.name }}</span><button class="link">Выйти</button></form>
+  {% else %}
+    <a href="{{ url_for('account', mode='login', invite=party.code if request.endpoint == 'invite' else request.args.get('invite'), create=request.args.get('create')) }}">Войти</a>
+  {% endif %}
+</header>
+<main>
+  {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel narrow">
+  <h1>Новая игра</h1>
+  <form method="post">
+    {{ token() }}
+    <label>Название<input name="title" placeholder="Новый год с друзьями" maxlength="70" required></label>
+    <label>Бюджет на подарок, ₽<input type="number" name="budget" min="1" max="1000000" value="1500" required></label>
+    <label>Дата обмена<input type="date" name="day" min="{{ today }}" required></label>
+    <p>Ты тоже участвуешь в обмене.</p>
+    <button>Создать игру</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel narrow">
+  <small>Приглашение в игру</small>
+  <h1>{{ party.title }}</h1>{{ info(party) }}
+  {% if party.drawn %}
+    <p>Жеребьёвка уже прошла. Набор закрыт.</p>
+  {% elif g.user %}
+    <form method="post">{{ token() }}<button>Присоединиться</button></form>
+  {% else %}
+    <a class="button" href="{{ url_for('account', mode='register', invite=party.code) }}">Зарегистрироваться</a>
+    <a href="{{ url_for('account', mode='login', invite=party.code) }}">Уже есть аккаунт? Войти</a>
+  {% endif %}
+</section>
+{% endblock %}

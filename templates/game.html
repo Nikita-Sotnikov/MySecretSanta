@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% macro game_fields() %}
+  {{ token() }}
+  <input type="hidden" name="game_key" value="{{ game_key }}">
+{% endmacro %}
+{% block content %}
+<a href="/">← Мои игры</a>
+<h1>{{ party.title }}</h1>
+{{ info(party) }}
+<div class="columns">
+  <div>
+    {% if recipient %}
+      <details class="panel surprise">
+        <summary>Твой получатель</summary>
+        <h2>{{ names[recipient.user] }}</h2>
+        <div class="wishes">{{ recipient.wishes|urlize(target='_blank') if recipient.wishes else 'Вишлист пока пуст.' }}</div>
+      </details>
+    {% elif owner %}
+      <section class="panel">
+        <h2>Пригласи друзей</h2>
+        <label>Ссылка на игру<input readonly onclick="this.select()" value="{{ url_for('invite', code=party.code, _external=true) }}"></label>
+      </section>
+    {% else %}
+      <p class="notice">Здесь появится твой получатель, когда организатор проведёт жеребьёвку.</p>
+    {% endif %}
+    <section class="panel">
+      <h2>Мой вишлист</h2>
+      <form method="post">
+        {{ game_fields() }}
+        <label>Пожелания и ссылки для твоего Санты
+          <textarea name="wishes" rows="7" maxlength="3000" placeholder="Люблю настолки на двоих и тёмный шоколад…">{{ me.wishes }}</textarea>
+        </label>
+        <button name="action" value="save">Сохранить</button>
+      </form>
+    </section>
+  </div>
+  <section class="panel">
+    <h2>Участники · {{ names|length }}</h2>
+    {% for id, name in names.items() %}
+      <div class="person">{{ name }} {{ '· ты' if id == g.user }} {{ '· организатор' if id == party.owner }}</div>
+    {% endfor %}
+    {% if owner and not party.drawn %}
+      {% if names|length >= 2 %}
+        <h3>Исключения</h3>
+        <p>Эти участники не будут дарить друг другу подарки.</p>
+        {% for a, b in pairs %}
+          <form method="post" class="row">
+            {{ game_fields() }}
+            <input type="hidden" name="first" value="{{ a }}">
+            <input type="hidden" name="second" value="{{ b }}">
+            <span>{{ names[a] }} ↔ {{ names[b] }}</span>
+            <button class="link" name="action" value="allow">Убрать</button>
+          </form>
+        {% endfor %}
+        <form method="post">
+          {{ game_fields() }}
+          <div class="row">
+            {% for field in ['first', 'second'] %}
+              <select name="{{ field }}" aria-label="Участник {{ loop.index }}">
+                {% for id, name in names.items() %}
+                  <option value="{{ id }}" {{ 'selected' if field == 'second' and loop.index == 2 }}>{{ name }}</option>
+                {% endfor %}
+              </select>
+            {% endfor %}
+          </div>
+          <button class="link" name="action" value="exclude">+ Добавить исключение</button>
+        </form>
+      {% endif %}
+      {% if names|length < 3 %}
+        <p>Для жеребьёвки нужно хотя бы три участника.</p>
+      {% else %}
+        <details>
+          <summary>Провести жеребьёвку</summary>
+          <p>Состав игры и назначения станут окончательными.</p>
+          <form method="post">
+            {{ game_fields() }}
+            <input type="hidden" name="draw_state" value="{{ draw_state }}">
+            <button name="action" value="draw">Распределить подарки</button>
+          </form>
+        </details>
+      {% endif %}
+    {% endif %}
+    {% if owner %}
+      <details>
+        <summary class="link">Удалить игру</summary>
+        <p>Игра «{{ party.title }}», её вишлисты и результаты жеребьёвки исчезнут у всех участников. Отменить удаление нельзя.</p>
+        <form method="post" action="{{ url_for('delete_game', game_id=party.id) }}">
+          {{ token() }}
+          <button name="confirm" value="{{ party.code }}">Удалить навсегда</button>
+        </form>
+      </details>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
